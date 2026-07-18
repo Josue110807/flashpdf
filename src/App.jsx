@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PDFDocument } from "pdf-lib";
+import SplitPdf from "./components/SplitPdf";
 import "./App.css";
 
 function App() {
@@ -7,12 +8,13 @@ function App() {
   const [message, setMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [activeTool, setActiveTool] = useState("merge");
 
   const addFiles = (selectedFiles) => {
     const newPdfFiles = Array.from(selectedFiles).filter(
       (file) =>
         file.type === "application/pdf" ||
-        file.name.toLowerCase().endsWith(".pdf")
+        file.name.toLowerCase().endsWith(".pdf"),
     );
 
     if (newPdfFiles.length === 0) {
@@ -47,7 +49,7 @@ function App() {
 
   const removeFile = (indexToRemove) => {
     setFiles((currentFiles) =>
-      currentFiles.filter((_, index) => index !== indexToRemove)
+      currentFiles.filter((_, index) => index !== indexToRemove),
     );
     setMessage("");
   };
@@ -59,6 +61,7 @@ function App() {
 
     setFiles((currentFiles) => {
       const updatedFiles = [...currentFiles];
+
       [updatedFiles[index - 1], updatedFiles[index]] = [
         updatedFiles[index],
         updatedFiles[index - 1],
@@ -69,12 +72,13 @@ function App() {
   };
 
   const moveFileDown = (index) => {
-    if (index === files.length - 1) {
-      return;
-    }
-
     setFiles((currentFiles) => {
+      if (index === currentFiles.length - 1) {
+        return currentFiles;
+      }
+
       const updatedFiles = [...currentFiles];
+
       [updatedFiles[index], updatedFiles[index + 1]] = [
         updatedFiles[index + 1],
         updatedFiles[index],
@@ -110,7 +114,7 @@ function App() {
 
         const copiedPages = await mergedPdf.copyPages(
           pdf,
-          pdf.getPageIndices()
+          pdf.getPageIndices(),
         );
 
         copiedPages.forEach((page) => {
@@ -143,7 +147,7 @@ function App() {
       console.error(error);
 
       setMessage(
-        "No se pudieron unir los archivos. Revisa que los PDF no estén dañados ni protegidos con contraseña."
+        "No se pudieron unir los archivos. Revisa que los PDF no estén dañados ni protegidos con contraseña.",
       );
     } finally {
       setIsProcessing(false);
@@ -163,7 +167,7 @@ function App() {
           </a>
 
           <nav className="navigation">
-            <a href="#herramienta">Unir PDF</a>
+            <a href="#herramienta">Herramientas</a>
             <a href="#funciones">Funciones</a>
             <a href="#preguntas">Preguntas</a>
           </nav>
@@ -182,14 +186,13 @@ function App() {
             </div>
 
             <h1>
-              Une tus archivos PDF
+              Trabaja con tus archivos PDF
               <span> en segundos</span>
             </h1>
 
             <p className="heroDescription">
-              Combina dos o más documentos PDF directamente desde tu
-              navegador. No necesitas crear una cuenta ni subir tus archivos a
-              un servidor.
+              Une o divide documentos PDF directamente desde tu navegador. No
+              necesitas crear una cuenta ni subir tus archivos a un servidor.
             </p>
 
             <div className="featureChips">
@@ -213,160 +216,197 @@ function App() {
 
         <section className="toolSection" id="herramienta">
           <div className="toolCard">
-            <div className="toolHeader">
-              <div>
-                <span className="sectionLabel">FlashPDF Merge</span>
-                <h2>Combinar archivos PDF</h2>
-                <p>
-                  Agrega tus archivos y ordénalos antes de crear el documento
-                  final.
-                </p>
-              </div>
+            <div className="toolTabs">
+              <button
+                type="button"
+                className={
+                  activeTool === "merge"
+                    ? "toolTab activeToolTab"
+                    : "toolTab"
+                }
+                onClick={() => setActiveTool("merge")}
+              >
+                <span>＋</span>
+                Unir PDF
+              </button>
 
-              <div className="securityBadge">
-                <span>🔐</span>
-                Procesamiento local
-              </div>
+              <button
+                type="button"
+                className={
+                  activeTool === "split"
+                    ? "toolTab activeToolTab"
+                    : "toolTab"
+                }
+                onClick={() => setActiveTool("split")}
+              >
+                <span>✂</span>
+                Dividir PDF
+              </button>
             </div>
 
-            <label
-              className={`uploadBox ${isDragging ? "uploadBoxDragging" : ""}`}
-              onDragOver={handleDragOver}
-              onDragEnter={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-            >
-              <div className="uploadIcon">＋</div>
-
-              <strong>Selecciona o arrastra tus PDF</strong>
-
-              <span>
-                Puedes agregar varios archivos. El orden de la lista será el
-                orden del PDF final.
-              </span>
-
-              <div className="uploadButton">Elegir archivos PDF</div>
-
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                multiple
-                onChange={handleFiles}
-              />
-            </label>
-
-            {files.length > 0 && (
-              <div className="fileSection">
-                <div className="fileSectionHeader">
+            {activeTool === "merge" ? (
+              <>
+                <div className="toolHeader">
                   <div>
-                    <h3>Archivos seleccionados</h3>
-                    <p>Usa las flechas para cambiar el orden.</p>
+                    <span className="sectionLabel">FlashPDF Merge</span>
+                    <h2>Combinar archivos PDF</h2>
+
+                    <p>
+                      Agrega tus documentos y ordénalos antes de crear el PDF
+                      final.
+                    </p>
                   </div>
 
-                  <button
-                    className="clearButton"
-                    type="button"
-                    onClick={clearFiles}
-                    disabled={isProcessing}
+                  <div className="securityBadge">
+                    <span>🔐</span>
+                    Procesamiento local
+                  </div>
+                </div>
+
+                <label
+                  className={`uploadBox ${
+                    isDragging ? "uploadBoxDragging" : ""
+                  }`}
+                  onDragOver={handleDragOver}
+                  onDragEnter={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                >
+                  <div className="uploadIcon">＋</div>
+
+                  <strong>Selecciona o arrastra tus PDF</strong>
+
+                  <span>
+                    Puedes agregar varios archivos. El orden mostrado será el
+                    orden del documento final.
+                  </span>
+
+                  <div className="uploadButton">Elegir archivos PDF</div>
+
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    multiple
+                    onChange={handleFiles}
+                  />
+                </label>
+
+                {files.length > 0 && (
+                  <div className="fileSection">
+                    <div className="fileSectionHeader">
+                      <div>
+                        <h3>Archivos seleccionados</h3>
+                        <p>Usa las flechas para cambiar el orden.</p>
+                      </div>
+
+                      <button
+                        className="clearButton"
+                        type="button"
+                        onClick={clearFiles}
+                        disabled={isProcessing}
+                      >
+                        Limpiar todo
+                      </button>
+                    </div>
+
+                    <div className="fileList">
+                      {files.map((file, index) => (
+                        <article
+                          className="fileItem"
+                          key={`${file.name}-${file.size}-${index}`}
+                        >
+                          <div className="filePosition">{index + 1}</div>
+
+                          <div className="fileIcon">PDF</div>
+
+                          <div className="fileInformation">
+                            <strong title={file.name}>{file.name}</strong>
+
+                            <span>
+                              {(file.size / 1024 / 1024).toFixed(2)} MB
+                            </span>
+                          </div>
+
+                          <div className="fileActions">
+                            <button
+                              type="button"
+                              className="orderButton"
+                              onClick={() => moveFileUp(index)}
+                              disabled={index === 0 || isProcessing}
+                              aria-label="Subir archivo"
+                              title="Subir"
+                            >
+                              ↑
+                            </button>
+
+                            <button
+                              type="button"
+                              className="orderButton"
+                              onClick={() => moveFileDown(index)}
+                              disabled={
+                                index === files.length - 1 || isProcessing
+                              }
+                              aria-label="Bajar archivo"
+                              title="Bajar"
+                            >
+                              ↓
+                            </button>
+
+                            <button
+                              type="button"
+                              className="removeButton"
+                              onClick={() => removeFile(index)}
+                              disabled={isProcessing}
+                            >
+                              Eliminar
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  className="mergeButton"
+                  type="button"
+                  onClick={mergePdfs}
+                  disabled={isProcessing || files.length < 2}
+                >
+                  {isProcessing ? (
+                    <>
+                      <span className="spinner" />
+                      Uniendo archivos...
+                    </>
+                  ) : (
+                    <>
+                      <span>⚡</span>
+                      Unir y descargar PDF
+                    </>
+                  )}
+                </button>
+
+                {message && (
+                  <p
+                    className={`message ${
+                      message.includes("correctamente")
+                        ? "successMessage"
+                        : "errorMessage"
+                    }`}
                   >
-                    Limpiar todo
-                  </button>
-                </div>
+                    {message}
+                  </p>
+                )}
 
-                <div className="fileList">
-                  {files.map((file, index) => (
-                    <article
-                      className="fileItem"
-                      key={`${file.name}-${file.size}-${index}`}
-                    >
-                      <div className="filePosition">{index + 1}</div>
-
-                      <div className="fileIcon">PDF</div>
-
-                      <div className="fileInformation">
-                        <strong title={file.name}>{file.name}</strong>
-
-                        <span>
-                          {(file.size / 1024 / 1024).toFixed(2)} MB
-                        </span>
-                      </div>
-
-                      <div className="fileActions">
-                        <button
-                          type="button"
-                          className="orderButton"
-                          onClick={() => moveFileUp(index)}
-                          disabled={index === 0 || isProcessing}
-                          aria-label="Subir archivo"
-                          title="Subir"
-                        >
-                          ↑
-                        </button>
-
-                        <button
-                          type="button"
-                          className="orderButton"
-                          onClick={() => moveFileDown(index)}
-                          disabled={
-                            index === files.length - 1 || isProcessing
-                          }
-                          aria-label="Bajar archivo"
-                          title="Bajar"
-                        >
-                          ↓
-                        </button>
-
-                        <button
-                          type="button"
-                          className="removeButton"
-                          onClick={() => removeFile(index)}
-                          disabled={isProcessing}
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
+                <p className="privacyNote">
+                  <span>🔒</span>
+                  Tus documentos se procesan dentro de tu navegador y no se
+                  guardan en nuestros servidores.
+                </p>
+              </>
+            ) : (
+              <SplitPdf />
             )}
-
-            <button
-              className="mergeButton"
-              type="button"
-              onClick={mergePdfs}
-              disabled={isProcessing || files.length < 2}
-            >
-              {isProcessing ? (
-                <>
-                  <span className="spinner" />
-                  Uniendo archivos...
-                </>
-              ) : (
-                <>
-                  <span>⚡</span>
-                  Unir y descargar PDF
-                </>
-              )}
-            </button>
-
-            {message && (
-              <p
-                className={`message ${
-                  message.includes("correctamente")
-                    ? "successMessage"
-                    : "errorMessage"
-                }`}
-              >
-                {message}
-              </p>
-            )}
-
-            <p className="privacyNote">
-              <span>🔒</span>
-              Tus documentos se procesan dentro de tu navegador y no se guardan
-              en nuestros servidores.
-            </p>
           </div>
         </section>
 
@@ -375,7 +415,8 @@ function App() {
             <span className="sectionLabel">¿Por qué FlashPDF?</span>
             <h2>Una herramienta simple que respeta tus archivos</h2>
             <p>
-              Sin formularios innecesarios, sin cuentas y sin tiempos de espera.
+              Sin formularios innecesarios, sin cuentas y sin tiempos de
+              espera.
             </p>
           </div>
 
@@ -392,7 +433,7 @@ function App() {
               <div className="benefitIcon">⚡</div>
               <h3>Rápido y sencillo</h3>
               <p>
-                Selecciona, ordena y descarga tu nuevo PDF en pocos segundos.
+                Selecciona, procesa y descarga tus archivos en pocos segundos.
               </p>
             </article>
 
@@ -400,7 +441,7 @@ function App() {
               <div className="benefitIcon">✓</div>
               <h3>Gratis y sin registro</h3>
               <p>
-                Puedes utilizar la herramienta sin crear una cuenta ni pagar.
+                Puedes utilizar las herramientas sin crear una cuenta ni pagar.
               </p>
             </article>
           </div>
@@ -418,11 +459,11 @@ function App() {
 
             <div className="comingSoonGrid">
               <div>Comprimir PDF</div>
-              <div>Dividir PDF</div>
               <div>Rotar PDF</div>
               <div>PDF a imagen</div>
+              <div>Imagen a PDF</div>
               <div>Agregar marca de agua</div>
-              <div>Extraer páginas</div>
+              <div>Eliminar páginas</div>
             </div>
           </div>
         </section>
@@ -445,9 +486,16 @@ function App() {
             <details>
               <summary>¿Cuántos PDF puedo combinar?</summary>
               <p>
-                Puedes combinar varios archivos, aunque el límite real dependerá
-                de la memoria disponible en tu dispositivo y del tamaño de los
-                documentos.
+                Puedes combinar varios archivos, aunque el límite dependerá de
+                la memoria de tu dispositivo y del tamaño de los documentos.
+              </p>
+            </details>
+
+            <details>
+              <summary>¿Puedo extraer páginas específicas?</summary>
+              <p>
+                Sí. En la herramienta Dividir PDF puedes seleccionar las páginas
+                que deseas conservar y descargarlas en un documento nuevo.
               </p>
             </details>
 
@@ -456,14 +504,6 @@ function App() {
               <p>
                 Sí. Puedes utilizar FlashPDF desde navegadores modernos en
                 computadora, tableta o teléfono.
-              </p>
-            </details>
-
-            <details>
-              <summary>¿Puedo cambiar el orden?</summary>
-              <p>
-                Sí. Utiliza las flechas de cada archivo antes de presionar el
-                botón para unirlos.
               </p>
             </details>
           </div>
