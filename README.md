@@ -1,16 +1,45 @@
-# React + Vite
+# FlashPDF
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web creada con React, Vite y `pdf-lib` para trabajar con documentos PDF directamente en el navegador.
 
-Currently, two official plugins are available:
+## Herramientas incluidas
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Unir varios PDF y cambiar su orden.
+- Dividir o extraer páginas específicas.
+- Rotar páginas seleccionadas 90°, 180° o 270°.
+- Procesamiento local: los archivos no se suben a un servidor.
+- Diseño adaptable para computadora y celular.
 
-## React Compiler
+## Ejecutar el proyecto
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Abre la carpeta en Visual Studio Code.
+2. Abre una terminal dentro de la carpeta.
+3. Ejecuta:
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+4. Abre la dirección mostrada por Vite, normalmente `http://localhost:5173`.
+
+## Comprobar la versión de producción
+
+```bash
+npm run build
+npm run preview
+```
+
+## Subir cambios a GitHub
+
+```bash
+git add .
+git commit -m "Actualizar FlashPDF"
+git push
+```
+
+Si el repositorio está conectado a Vercel, el despliegue se actualizará automáticamente.
+
+## Reemplazar el proyecto anterior
+
+Puedes conservar tu carpeta anterior como respaldo y usar esta carpeta como la nueva versión. No copies `node_modules`; ejecuta `npm install` en la nueva carpeta.
